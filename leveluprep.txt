@@ -1,0 +1,215 @@
+import { useState, useEffect } from 'react';
+import { Home, Code, Brain, TrendingUp, User, Trophy, MessageSquare, Zap, Users, Heart, Settings as SettingsIcon, Video } from 'lucide-react';
+import { Onboarding } from './components/Onboarding';
+import { Dashboard } from './components/Dashboard';
+import { InterviewPractice } from './components/InterviewPractice';
+import { TechnicalPractice } from './components/TechnicalPractice';
+import { Analytics } from './components/Analytics';
+import { Profile } from './components/Profile';
+import { MentorChat } from './components/MentorChat';
+import { PeerPractice } from './components/PeerPractice';
+import { QuickModes } from './components/QuickModes';
+import { VideoInterview } from './components/VideoInterview';
+import { InterviewReport } from './components/InterviewReport';
+import { Settings, ThemeSettings } from './components/Settings';
+import { Button } from './components/ui/button';
+
+export interface UserProfile {
+  name: string;
+  college: string;
+  degree: string;
+  year: string;
+  branch: string;
+  languages: string[];
+  dailyTime: string;
+  confidenceLevel: string;
+  previousExperience: string;
+  coreSubjects: string[];
+  tools: string[];
+  targetRoles: string[];
+  targetCompanies: string[];
+  interviewTimeline: string;
+  onboardingComplete: boolean;
+}
+
+type Page = 'dashboard' | 'interview' | 'technical' | 'analytics' | 'profile' | 'mentor' | 'peer' | 'quickmodes' | 'videointerview' | 'report' | 'settings';
+
+export default function App() {
+  const [currentPage, setCurrentPage] = useState<Page>('dashboard');
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [sessionData, setSessionData] = useState<any>(null);
+  const [theme, setTheme] = useState<ThemeSettings>({
+    mode: 'dark',
+    font: 'inter',
+    fontSize: 'medium',
+    accentColor: 'emerald'
+  });
+
+  useEffect(() => {
+    // Load user profile from localStorage
+    const savedProfile = localStorage.getItem('leveluprep_user_profile');
+    if (savedProfile) {
+      setUserProfile(JSON.parse(savedProfile));
+    }
+
+    const savedStreak = localStorage.getItem('leveluprep_streak');
+    if (savedStreak) {
+      setStreak(parseInt(savedStreak));
+    }
+
+    const savedTheme = localStorage.getItem('leveluprep_theme');
+    if (savedTheme) {
+      const parsedTheme = JSON.parse(savedTheme);
+      setTheme(parsedTheme);
+      applyTheme(parsedTheme);
+    }
+  }, []);
+
+  const applyTheme = (themeSettings: ThemeSettings) => {
+    const fonts: Record<string, string> = {
+      inter: "'Inter', system-ui, sans-serif",
+      roboto: "'Roboto', system-ui, sans-serif",
+      poppins: "'Poppins', system-ui, sans-serif",
+      opensans: "'Open Sans', system-ui, sans-serif",
+      lato: "'Lato', system-ui, sans-serif"
+    };
+    
+    const sizes: Record<string, string> = {
+      small: '14px',
+      medium: '16px',
+      large: '18px'
+    };
+
+    document.documentElement.style.fontFamily = fonts[themeSettings.font];
+    document.documentElement.style.fontSize = sizes[themeSettings.fontSize];
+  };
+
+  const handleOnboardingComplete = (profile: UserProfile) => {
+    const completeProfile = { ...profile, onboardingComplete: true };
+    setUserProfile(completeProfile);
+    localStorage.setItem('leveluprep_user_profile', JSON.stringify(completeProfile));
+  };
+
+  const handleVideoInterviewComplete = (data: any) => {
+    setSessionData(data);
+    setCurrentPage('report');
+  };
+
+  // Show onboarding if user hasn't completed it
+  if (!userProfile?.onboardingComplete) {
+    return <Onboarding onComplete={handleOnboardingComplete} />;
+  }
+
+  const navItems = [
+    { id: 'dashboard' as Page, icon: Home, label: 'Home' },
+    { id: 'videointerview' as Page, icon: Video, label: 'AI Interview' },
+    { id: 'interview' as Page, icon: MessageSquare, label: 'Practice' },
+    { id: 'technical' as Page, icon: Code, label: 'Technical' },
+    { id: 'mentor' as Page, icon: Brain, label: 'Mentor' },
+    { id: 'peer' as Page, icon: Users, label: 'Peers' },
+    { id: 'quickmodes' as Page, icon: Zap, label: 'Quick Modes' },
+    { id: 'analytics' as Page, icon: TrendingUp, label: 'Progress' },
+    { id: 'profile' as Page, icon: User, label: 'Profile' },
+    { id: 'settings' as Page, icon: SettingsIcon, label: 'Settings' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
+      {/* Header */}
+      <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-gradient-to-br from-emerald-500 to-teal-600 p-2 rounded-lg">
+                <Zap className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                  LevelUpRep
+                </h1>
+                <p className="text-xs text-gray-500">Your Placement Coach</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              {/* Streak Counter */}
+              <div className="flex items-center gap-2 bg-orange-500/10 border border-orange-500/20 rounded-lg px-3 py-1.5">
+                <Trophy className="w-4 h-4 text-orange-500" />
+                <span className="text-orange-500 font-semibold">{streak} Day Streak</span>
+              </div>
+
+              {/* User Badge */}
+              <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-1.5">
+                <User className="w-4 h-4 text-emerald-400" />
+                <span className="text-emerald-400 text-sm">{userProfile.name || 'Student'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <aside className="w-64 min-h-[calc(100vh-73px)] border-r border-gray-800 bg-gray-900/30 p-4">
+          <nav className="space-y-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentPage === item.id;
+              return (
+                <Button
+                  key={item.id}
+                  variant={isActive ? "default" : "ghost"}
+                  className={`w-full justify-start gap-3 ${
+                    isActive 
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white' 
+                      : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                  }`}
+                  onClick={() => setCurrentPage(item.id)}
+                >
+                  <Icon className="w-5 h-5" />
+                  {item.label}
+                </Button>
+              );
+            })}
+          </nav>
+
+          {/* Daily Practice Reminder */}
+          <div className="mt-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+            <div className="flex items-center gap-2 mb-2">
+              <Heart className="w-4 h-4 text-blue-400" />
+              <span className="text-sm text-blue-300 font-semibold">Today's Goal</span>
+            </div>
+            <p className="text-xs text-gray-400">Practice for {userProfile.dailyTime}</p>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 p-6 overflow-auto">
+          {currentPage === 'dashboard' && <Dashboard userProfile={userProfile} onNavigate={setCurrentPage} />}
+          {currentPage === 'videointerview' && (
+            <VideoInterview 
+              userProfile={userProfile} 
+              onComplete={handleVideoInterviewComplete}
+              onBack={() => setCurrentPage('dashboard')}
+            />
+          )}
+          {currentPage === 'report' && sessionData && (
+            <InterviewReport 
+              sessionData={sessionData} 
+              onBack={() => setCurrentPage('dashboard')}
+            />
+          )}
+          {currentPage === 'interview' && <InterviewPractice userProfile={userProfile} />}
+          {currentPage === 'technical' && <TechnicalPractice userProfile={userProfile} />}
+          {currentPage === 'analytics' && <Analytics userProfile={userProfile} />}
+          {currentPage === 'profile' && <Profile userProfile={userProfile} setUserProfile={setUserProfile} />}
+          {currentPage === 'mentor' && <MentorChat userProfile={userProfile} />}
+          {currentPage === 'peer' && <PeerPractice userProfile={userProfile} />}
+          {currentPage === 'quickmodes' && <QuickModes userProfile={userProfile} />}
+          {currentPage === 'settings' && <Settings onThemeChange={applyTheme} />}
+        </main>
+      </div>
+    </div>
+  );
+}
